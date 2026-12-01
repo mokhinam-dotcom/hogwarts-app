@@ -26,16 +26,13 @@
       --text-main: #fbf2e3;
       --text-muted: #cbb69a;
 
-      /* Тема по умолчанию (Благородное золото и изумруд) */
       --house-primary: #d4a346;
-      --house-secondary: #154d38;
       --house-glow: rgba(212, 163, 70, 0.45);
       --house-bg: radial-gradient(circle at 50% 8%, #163327 0%, #0a1410 48%, #070505 100%);
       --house-tag: #ffe79e;
       --spark-color: #ffe28a;
     }
 
-    /* ⚔️ ГРИФФИНДОР */
     body.theme-gryffindor {
       --house-primary: #d33636;
       --house-glow: rgba(211, 54, 54, 0.5);
@@ -44,7 +41,6 @@
       --spark-color: #ff9d5c;
     }
 
-    /* 🐍 СЛИЗЕРИН */
     body.theme-slytherin {
       --house-primary: #228b4d;
       --house-glow: rgba(34, 139, 77, 0.55);
@@ -53,7 +49,6 @@
       --spark-color: #70ffb0;
     }
 
-    /* 🦅 КОГТЕВРАН */
     body.theme-ravenclaw {
       --house-primary: #2b6cb0;
       --house-glow: rgba(43, 108, 176, 0.55);
@@ -62,7 +57,6 @@
       --spark-color: #7cc4ff;
     }
 
-    /* 🦡 ПУФФЕНДУЙ */
     body.theme-hufflepuff {
       --house-primary: #e0b024;
       --house-glow: rgba(224, 176, 36, 0.5);
@@ -79,7 +73,6 @@
       user-select: none;
     }
 
-    /* Обязательно разрешаем ввод и вставку текста для полей анкеты */
     input, textarea {
       user-select: text;
       -webkit-user-select: text;
@@ -100,8 +93,22 @@
       transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Тряска экрана при ударе совы о стекло */
+    body.screen-impact-shake {
+      animation: impactShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes impactShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-7px, 5px) rotate(-1deg); }
+      30% { transform: translate(7px, -6px) rotate(1deg); }
+      45% { transform: translate(-5px, -3px) rotate(-0.5deg); }
+      65% { transform: translate(4px, 4px) rotate(0.5deg); }
+      85% { transform: translate(-2px, 1px); }
+    }
+
     /* ==========================================================================
-       2. ВСТУПИТЕЛЬНАЯ ЗАВЕСА (ЭФФЕКТ ВСПЫШКИ LUMOS И РАССЕИВАНИЯ ДЫМА)
+       2. ВСТУПИТЕЛЬНАЯ ЗАВЕСА (LUMOS)
        ========================================================================== */
     #intro-veil {
       position: fixed;
@@ -131,7 +138,157 @@
     }
 
     /* ==========================================================================
-       3. ФОНОВАЯ МАГИЯ: ИСКРЫ (CANVAS) И ПАРЯЩИЕ СВЕЧИ С ОРЕОЛОМ
+       3. СЦЕНКА С СОВОЙ (ПРИЛЁТ, УДАР В ЭКРАН, СКОЛЬЖЕНИЕ ВНИЗ)
+       ========================================================================== */
+    #owl-delivery-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      background: rgba(5, 4, 3, 0);
+      transition: background 0.35s ease;
+    }
+
+    #owl-delivery-overlay.active {
+      display: flex;
+      background: rgba(5, 4, 3, 0.45);
+    }
+
+    /* Кольцо удара о стекло */
+    .glass-impact-ring {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 248, 225, 0.75);
+      box-shadow: 0 0 35px rgba(255, 231, 158, 0.55), inset 0 0 25px rgba(255, 255, 255, 0.35);
+      opacity: 0;
+      transform: scale(0.2);
+      pointer-events: none;
+    }
+
+    #owl-delivery-overlay.active .glass-impact-ring {
+      animation: glassBump 0.65s 0.92s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    }
+
+    @keyframes glassBump {
+      0% { opacity: 0.95; transform: scale(0.25); }
+      100% { opacity: 0; transform: scale(2.8); }
+    }
+
+    /* Контейнер совы и её траектория */
+    .owl-actor {
+      width: 280px;
+      height: 270px;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.85));
+    }
+
+    #owl-delivery-overlay.active .owl-actor {
+      animation: owlCrashSequence 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Траектория: прилёт издалека -> ШЛЁП в экран -> зависание -> скольжение вниз */
+    @keyframes owlCrashSequence {
+      0% {
+        opacity: 0;
+        transform: translate(-25vw, -38vh) scale(0.12) rotate(-14deg);
+      }
+      14% {
+        opacity: 1;
+        transform: translate(-6vw, -12vh) scale(0.48) rotate(5deg);
+      }
+      33% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.26) rotate(-2deg);
+      }
+      37% {
+        /* Удар о стекло: расплющивание */
+        transform: translate(0, 2px) scale(1.38, 1.15) rotate(1deg);
+      }
+      43% {
+        transform: translate(0, 0) scale(1.24, 1.26) rotate(-1deg);
+      }
+      58% {
+        /* Прижалась к экрану на секунду */
+        opacity: 1;
+        transform: translate(0, 4px) scale(1.24) rotate(0deg);
+      }
+      100% {
+        /* Сползает вниз по стеклу */
+        opacity: 0;
+        transform: translate(4px, 112vh) scale(1.1) rotate(11deg);
+      }
+    }
+
+    /* Взмахи крыльев совы */
+    .owl-wing-l {
+      transform-origin: 112px 135px;
+      animation: owlFlapL 0.24s ease-in-out infinite alternate;
+    }
+    .owl-wing-r {
+      transform-origin: 168px 135px;
+      animation: owlFlapR 0.24s ease-in-out infinite alternate;
+    }
+
+    @keyframes owlFlapL {
+      0% { transform: rotate(-16deg) scaleY(1); }
+      100% { transform: rotate(24deg) scaleY(0.76); }
+    }
+    @keyframes owlFlapR {
+      0% { transform: rotate(16deg) scaleY(1); }
+      100% { transform: rotate(-24deg) scaleY(0.76); }
+    }
+
+    /* Письмо в клюве, развевающееся на ветру */
+    .beak-letter {
+      transform-origin: 140px 124px;
+      animation: letterWind 0.19s ease-in-out infinite alternate;
+    }
+
+    @keyframes letterWind {
+      0% { transform: rotate(-7deg) skewX(-4deg) scaleY(0.96); }
+      100% { transform: rotate(8deg) skewX(5deg) scaleY(1.04); }
+    }
+
+    /* Падающие перья после удара */
+    .feather {
+      position: absolute;
+      width: 16px;
+      height: 7px;
+      background: radial-gradient(ellipse at center, #fffaf0 30%, #d8c7ab 100%);
+      border-radius: 80% 20% 80% 20%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #owl-delivery-overlay.active .feather-1 { animation: featherFall1 1.6s 0.95s ease-out forwards; }
+    #owl-delivery-overlay.active .feather-2 { animation: featherFall2 1.7s 0.98s ease-out forwards; }
+    #owl-delivery-overlay.active .feather-3 { animation: featherFall3 1.5s 1.02s ease-out forwards; }
+    #owl-delivery-overlay.active .feather-4 { animation: featherFall4 1.8s 1.05s ease-out forwards; }
+
+    @keyframes featherFall1 {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-110px, 240px) rotate(220deg); }
+    }
+    @keyframes featherFall2 {
+      0% { opacity: 1; transform: translate(0, 0) rotate(20deg); }
+      100% { opacity: 0; transform: translate(115px, 220px) rotate(-190deg); }
+    }
+    @keyframes featherFall3 {
+      0% { opacity: 1; transform: translate(0, 0) rotate(-30deg); }
+      100% { opacity: 0; transform: translate(-75px, 290px) rotate(160deg); }
+    }
+    @keyframes featherFall4 {
+      0% { opacity: 1; transform: translate(0, 0) rotate(45deg); }
+      100% { opacity: 0; transform: translate(85px, 270px) rotate(-250deg); }
+    }
+
+    /* ==========================================================================
+       4. ФОНОВАЯ МАГИЯ: ИСКРЫ И ПАРЯЩИЕ СВЕЧИ
        ========================================================================== */
     #magic-canvas {
       position: fixed;
@@ -142,7 +299,6 @@
       z-index: 1;
     }
 
-    /* Мягкое дымчатое сияние на фоне */
     .ambient-aurora {
       position: fixed;
       top: -20%;
@@ -208,7 +364,7 @@
     }
 
     /* ==========================================================================
-       4. ГЛАВНЫЙ МАГИЧЕСКИЙ МАНУСКРИПТ (КАРТОЧКА)
+       5. ГЛАВНЫЙ МАГИЧЕСКИЙ МАНУСКРИПТ
        ========================================================================== */
     .stage-container {
       position: relative;
@@ -233,7 +389,6 @@
       transition: box-shadow 0.8s ease, border-color 0.8s ease;
     }
 
-    /* Текстура старого пергамента внутри карточки (легкий SVG шум) */
     .parchment-grain {
       position: absolute;
       inset: 0;
@@ -242,7 +397,6 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Филигранная двойная рамка и уголки */
     .inner-frame {
       position: absolute;
       inset: 8px;
@@ -265,18 +419,17 @@
     .c-br { bottom: 13px; right: 13px; border-bottom-color: var(--gold-light); border-right-color: var(--gold-light); border-radius: 0 0 4px 0; }
 
     /* ==========================================================================
-       5. ЦЕНТРАЛЬНАЯ МАГИЧЕСКАЯ СЦЕНА: АСТРОЛЯБИЯ РУН + ШЛЯПА + ЗОЛОТОЙ СНИТЧ
+       6. РЕАЛИСТИЧНАЯ ШЛЯПА + АСТРОЛЯБИЯ + ДЕТАЛИЗИРОВАННЫЙ ЗОЛОТОЙ СНИТЧ
        ========================================================================== */
     .arcane-altar {
       position: relative;
-      height: 134px;
+      height: 146px;
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    /* Вращающиеся концентрические кольца астролябии */
     .arcane-ring {
       position: absolute;
       border-radius: 50%;
@@ -285,83 +438,81 @@
     }
 
     .ring-outer {
-      width: 128px;
-      height: 128px;
+      width: 136px;
+      height: 136px;
       border: 1px dashed rgba(255, 231, 158, 0.35);
-      box-shadow: 0 0 22px var(--house-glow);
+      box-shadow: 0 0 24px var(--house-glow);
       animation: spinSlow 24s linear infinite;
     }
 
     .ring-inner {
-      width: 104px;
-      height: 104px;
+      width: 112px;
+      height: 112px;
       border: 1.5px solid rgba(212, 163, 70, 0.25);
       border-top-color: var(--gold-light);
       border-bottom-color: var(--house-primary);
       animation: spinReverse 14s linear infinite;
     }
 
-    @keyframes spinSlow {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes spinReverse {
-      to { transform: rotate(-360deg); }
-    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
 
-    /* Благородная Распределяющая Шляпа */
+    /* Реалистичная гравированная Распределяющая Шляпа */
     .hat-emblem {
       position: relative;
       z-index: 2;
-      width: 96px;
-      height: 96px;
+      width: 116px;
+      height: 112px;
       animation: hatFloat 3.8s ease-in-out infinite;
-      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 18px var(--house-glow));
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 20px var(--house-glow));
       transition: filter 0.7s ease;
     }
 
     @keyframes hatFloat {
       0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-      50% { transform: translateY(-6px) rotate(-2.5deg) scale(1.03); }
+      50% { transform: translateY(-5px) rotate(-2deg) scale(1.025); }
     }
 
-    /* Парящий Золотой Снитч с трепещущими крыльями */
+    /* Детализированный Золотой Снитч с тонкими взмахами крыльев */
     .snitch-orbit {
       position: absolute;
-      top: 10px;
-      right: calc(50% - 92px);
-      width: 58px;
-      height: 44px;
+      top: 6px;
+      right: calc(50% - 110px);
+      width: 68px;
+      height: 58px;
       z-index: 3;
-      animation: snitchFlight 4.6s ease-in-out infinite;
-      filter: drop-shadow(0 0 10px rgba(255, 224, 102, 0.7));
+      animation: snitchHover 4.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(255, 215, 90, 0.65));
       pointer-events: none;
     }
 
-    @keyframes snitchFlight {
-      0%, 100% { transform: translate(0, 0) rotate(-6deg); }
-      33% { transform: translate(-12px, -10px) rotate(4deg); }
-      66% { transform: translate(8px, 6px) rotate(-3deg); }
+    @keyframes snitchHover {
+      0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+      35% { transform: translate(-8px, -7px) rotate(3deg); }
+      70% { transform: translate(6px, 5px) rotate(-2deg); }
     }
 
+    /* Незаметный, изящный трепет крылышек снитча */
     .snitch-wing-l {
-      transform-origin: 24px 22px;
-      animation: flapLeft 0.16s ease-in-out infinite alternate;
+      transform-origin: 27px 36px;
+      animation: snitchSubtleL 0.14s ease-in-out infinite alternate;
     }
     .snitch-wing-r {
-      transform-origin: 34px 22px;
-      animation: flapRight 0.16s ease-in-out infinite alternate;
+      transform-origin: 45px 36px;
+      animation: snitchSubtleR 0.14s ease-in-out infinite alternate;
     }
-    @keyframes flapLeft {
-      from { transform: rotate(-18deg) scaleY(1); }
-      to { transform: rotate(22deg) scaleY(0.7); }
+
+    @keyframes snitchSubtleL {
+      0% { transform: rotate(-5deg) scaleY(1); }
+      100% { transform: rotate(8deg) scaleY(0.88); }
     }
-    @keyframes flapRight {
-      from { transform: rotate(18deg) scaleY(1); }
-      to { transform: rotate(-22deg) scaleY(0.7); }
+    @keyframes snitchSubtleR {
+      0% { transform: rotate(5deg) scaleY(1); }
+      100% { transform: rotate(-8deg) scaleY(0.88); }
     }
 
     /* ==========================================================================
-       6. ТИПОГРАФИКА И ТЕКСТЫ
+       7. ТИПОГРАФИКА И ЭЛЕМЕНТЫ ФОРМЫ / КНОПОК
        ========================================================================== */
     h1 {
       font-family: 'Cinzel Decorative', serif;
@@ -398,9 +549,6 @@
       font-style: italic;
     }
 
-    /* ==========================================================================
-       7. АНКЕТА ПОСТУПАЮЩЕГО (ПЕРЕД НАЧАЛОМ ТЕСТА)
-       ========================================================================== */
     .form-grid {
       display: flex;
       flex-direction: column;
@@ -469,9 +617,6 @@
       gap: 10px;
     }
 
-    /* ==========================================================================
-       8. ПРОГРЕСС И КНОПКИ С МАГИЧЕСКИМ СВЕЧЕНИЕМ И БЛИКОМ
-       ========================================================================== */
     .quiz-meta {
       display: flex;
       justify-content: space-between;
@@ -509,7 +654,6 @@
       position: relative;
     }
 
-    /* Пульсирующая искра на кончике прогресс-бара */
     .wand-progress-fill::after {
       content: '';
       position: absolute;
@@ -578,7 +722,6 @@
       box-shadow: 0 0 8px rgba(255, 231, 158, 0.25);
     }
 
-    /* Главная золотая кнопка с переливом света (Gold Shimmer) */
     .btn-gold-seal {
       position: relative;
       overflow: hidden;
@@ -620,7 +763,6 @@
       box-shadow: 0 3px 12px rgba(212, 163, 70, 0.28);
     }
 
-    /* Магическая водная рябь при клике */
     .spell-ripple {
       position: absolute;
       border-radius: 50%;
@@ -659,17 +801,15 @@
 
     #owl-status {
       text-align: center;
-      font-size: 16.5px;
+      font-size: 16px;
       margin-top: 14px;
       min-height: 24px;
       color: var(--gold-light);
       font-style: italic;
+      line-height: 1.4;
     }
 
-    /* Плавные переходы экранов с легким проявлением */
-    .screen {
-      display: none;
-    }
+    .screen { display: none; }
     .screen.active {
       display: block;
       animation: magicReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1);
@@ -682,14 +822,118 @@
 </head>
 <body>
 
-  <!-- Эффект вспышки «Люмос» при загрузке -->
+  <!-- Вспышка «Люмос» при загрузке -->
   <div id="intro-veil"><div class="lumos-core"></div></div>
 
-  <!-- Фоновое северное/магическое сияние и холст искр -->
+  <!-- СЦЕНА ПОЛЁТА И СТОЛКНОВЕНИЯ СОВЫ С ПИСЬМОМ В КЛЮВЕ -->
+  <div id="owl-delivery-overlay">
+    <div class="glass-impact-ring"></div>
+    <div class="feather feather-1"></div>
+    <div class="feather feather-2"></div>
+    <div class="feather feather-3"></div>
+    <div class="feather feather-4"></div>
+
+    <div class="owl-actor">
+      <svg viewBox="0 0 280 260" width="100%" height="100%">
+        <defs>
+          <radialGradient id="owlBodyGrad" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#fffdf8"/>
+            <stop offset="65%" stop-color="#f2e6d5"/>
+            <stop offset="100%" stop-color="#cbb18e"/>
+          </radialGradient>
+          <linearGradient id="owlWingGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff8ec"/>
+            <stop offset="55%" stop-color="#e3cca8"/>
+            <stop offset="100%" stop-color="#b89162"/>
+          </linearGradient>
+          <linearGradient id="parchmentEnv" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f9edd4"/>
+            <stop offset="100%" stop-color="#d8be90"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Хвост совы -->
+        <path d="M 118 192 L 106 226 L 122 222 L 132 232 L 142 224 L 154 231 L 166 220 L 158 190 Z" fill="#dfd0b8" stroke="#5a432a" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 116 210 L 124 214 M 136 212 L 146 214 M 152 208 L 160 212" stroke="#8a6842" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- ЛЕВОЕ КРЫЛО С ПЕРЬЯМИ (машет) -->
+        <g class="owl-wing-l">
+          <path d="M 115 135 C 88 92, 42 36, 14 18 C 12 36, 22 58, 34 72 C 18 66, 18 78, 36 90 C 22 92, 26 105, 44 114 C 32 118, 38 130, 56 135 C 46 142, 58 154, 82 156 L 116 155 Z" fill="url(#owlWingGrad)" stroke="#4c3520" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Пятнышки сипухи на перьях -->
+          <path d="M 38 42 C 48 52, 62 72, 74 96 M 48 74 C 60 88, 72 104, 84 122 M 60 112 C 72 122, 84 134, 96 144" stroke="#7d5c38" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <circle cx="32" cy="36" r="2.2" fill="#8b663f"/>
+          <circle cx="48" cy="54" r="2.5" fill="#8b663f"/>
+          <circle cx="42" cy="80" r="2.2" fill="#8b663f"/>
+          <circle cx="62" cy="94" r="2.4" fill="#8b663f"/>
+          <circle cx="54" cy="120" r="2.2" fill="#8b663f"/>
+        </g>
+
+        <!-- ПРАВОЕ КРЫЛО С ПЕРЬЯМИ (машет) -->
+        <g class="owl-wing-r">
+          <path d="M 165 135 C 192 92, 238 36, 266 18 C 268 36, 258 58, 246 72 C 262 66, 262 78, 244 90 C 258 92, 254 105, 236 114 C 248 118, 242 130, 224 135 C 234 142, 222 154, 198 156 L 164 155 Z" fill="url(#owlWingGrad)" stroke="#4c3520" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M 242 42 C 232 52, 218 72, 206 96 M 232 74 C 220 88, 208 104, 196 122 M 220 112 C 208 122, 196 134, 184 144" stroke="#7d5c38" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <circle cx="248" cy="36" r="2.2" fill="#8b663f"/>
+          <circle cx="232" cy="54" r="2.5" fill="#8b663f"/>
+          <circle cx="238" cy="80" r="2.2" fill="#8b663f"/>
+          <circle cx="218" cy="94" r="2.4" fill="#8b663f"/>
+          <circle cx="226" cy="120" r="2.2" fill="#8b663f"/>
+        </g>
+
+        <!-- Пухлое туловище совы -->
+        <ellipse cx="140" cy="158" rx="40" ry="44" fill="url(#owlBodyGrad)" stroke="#4c3520" stroke-width="2.2"/>
+        <!-- Крапинки на грудке -->
+        <circle cx="122" cy="166" r="1.8" fill="#8d6840" opacity="0.65"/>
+        <circle cx="136" cy="176" r="2" fill="#8d6840" opacity="0.65"/>
+        <circle cx="154" cy="168" r="1.8" fill="#8d6840" opacity="0.65"/>
+        <circle cx="144" cy="186" r="1.7" fill="#8d6840" opacity="0.65"/>
+
+        <!-- Поджатые лапки с когтями -->
+        <g fill="#d59a4a" stroke="#4a2f14" stroke-width="1.6">
+          <path d="M 118 194 Q 114 205 119 208 Q 124 205 124 195 Z"/>
+          <path d="M 124 196 Q 123 207 128 209 Q 132 206 130 196 Z"/>
+          <path d="M 162 194 Q 166 205 161 208 Q 156 205 156 195 Z"/>
+          <path d="M 156 196 Q 157 207 152 209 Q 148 206 150 196 Z"/>
+        </g>
+
+        <!-- Голова сипухи с тёплой каймой и белым «сердечком» -->
+        <ellipse cx="140" cy="108" rx="38" ry="34" fill="#d9b484" stroke="#4c3520" stroke-width="2.2"/>
+        <path d="M 140 82 C 118 74, 105 92, 108 114 C 110 130, 130 138, 140 138 C 150 138, 170 130, 172 114 C 175 92, 162 74, 140 82 Z" fill="#fffcf5" stroke="#805e3a" stroke-width="1.8"/>
+
+        <!-- Выразительные глаза -->
+        <ellipse cx="124" cy="108" rx="7" ry="8.5" fill="#18120e"/>
+        <ellipse cx="156" cy="108" rx="7" ry="8.5" fill="#18120e"/>
+        <circle cx="122" cy="105" r="2.5" fill="#ffffff"/>
+        <circle cx="154" cy="105" r="2.5" fill="#ffffff"/>
+        <circle cx="126" cy="111" r="1.1" fill="#ffffff" opacity="0.6"/>
+        <circle cx="158" cy="111" r="1.1" fill="#ffffff" opacity="0.6"/>
+
+        <!-- ПИСЬМО ИЗ ХОГВАРТСА В КЛЮВЕ (развевается на ветру) -->
+        <g class="beak-letter">
+          <!-- Веревочка-ленточка, развевающаяся на ветру -->
+          <path d="M 152 134 Q 168 148 160 162" stroke="#8a6842" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 152 134 Q 174 140 176 156" stroke="#8a6842" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <!-- Конверт пергаментный (слегка изогнут потоком воздуха) -->
+          <path d="M 110 120 Q 142 115 182 126 L 176 154 Q 140 144 104 146 Z" fill="url(#parchmentEnv)" stroke="#4c3520" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Клапан конверта -->
+          <path d="M 110 120 L 143 136 L 182 126" fill="none" stroke="#6f5132" stroke-width="1.6"/>
+          <!-- Строчки адреса -->
+          <line x1="150" y1="138" x2="170" y2="142" stroke="#7d5d3d" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="148" y1="143" x2="164" y2="146" stroke="#7d5d3d" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- Красная сургучная печать Хогвартса -->
+          <circle cx="143" cy="136" r="7.5" fill="#a81c24" stroke="#5e0d12" stroke-width="1.4"/>
+          <circle cx="143" cy="136" r="4.5" fill="none" stroke="#e0565d" stroke-width="1"/>
+        </g>
+
+        <!-- Клюв совы ПОВЕРХ верхней кромки конверта (держит письмо в клюве!) -->
+        <path d="M 134 114 Q 140 110 146 114 L 140 128 Z" fill="#e0a958" stroke="#4c3520" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Фоновое сияние, канвас и свечи -->
   <div class="ambient-aurora"></div>
   <canvas id="magic-canvas"></canvas>
 
-  <!-- Парящие свечи Большого Зала -->
   <div class="floating-candle" style="top: 6%; left: 7%; animation-delay: 0s;"></div>
   <div class="floating-candle" style="top: 11%; right: 9%; animation-delay: 1.7s;"></div>
   <div class="floating-candle" style="bottom: 10%; left: 5%; animation-delay: 3.2s;"></div>
@@ -704,58 +948,100 @@
       <div class="corner c-bl"></div>
       <div class="corner c-br"></div>
 
-      <!-- МАГИЧЕСКАЯ СЦЕНА: ВРАЩАЮЩАЯСЯ АСТРОЛЯБИЯ + ШЛЯПА + ЛЕТЯЩИЙ СНИТЧ -->
+      <!-- МАГИЧЕСКАЯ СЦЕНА: АСТРОЛЯБИЯ + РЕАЛИСТИЧНАЯ ШЛЯПА + СНИТЧ -->
       <div class="arcane-altar">
         <div class="arcane-ring ring-outer"></div>
         <div class="arcane-ring ring-inner"></div>
 
-        <!-- Детализированная Распределяющая Шляпа -->
+        <!-- РЕАЛИСТИЧНАЯ ГРАВИРОВАННАЯ РАСПРЕДЕЛЯЮЩАЯ ШЛЯПА (по примеру фото) -->
         <div class="hat-emblem">
-          <svg viewBox="0 0 120 120" width="100%" height="100%">
+          <svg viewBox="0 0 160 150" width="100%" height="100%">
             <defs>
-              <linearGradient id="hatLeather" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#7c5637"/>
-                <stop offset="55%" stop-color="#4e3420"/>
-                <stop offset="100%" stop-color="#2b1a0e"/>
+              <linearGradient id="realHatBody" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#ab7a41"/>
+                <stop offset="45%" stop-color="#8b5e2d"/>
+                <stop offset="85%" stop-color="#5d3b19"/>
+                <stop offset="100%" stop-color="#38220d"/>
               </linearGradient>
-              <linearGradient id="hatBrim" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#604128"/>
-                <stop offset="100%" stop-color="#28180d"/>
+              <linearGradient id="realHatBrim" x1="0" y1="0" x2="1" y2="0.4">
+                <stop offset="0%" stop-color="#a2733c"/>
+                <stop offset="50%" stop-color="#7c5326"/>
+                <stop offset="100%" stop-color="#4e3013"/>
               </linearGradient>
             </defs>
-            <!-- Поля шляпы -->
-            <path d="M 8 95 C 32 80, 88 80, 112 95 C 98 108, 22 108, 8 95 Z" fill="url(#hatBrim)" stroke="#1e1108" stroke-width="2"/>
-            <!-- Верх и изгиб шляпы -->
-            <path d="M 26 88 C 32 64, 38 45, 50 31 C 55 23, 66 9, 86 8 C 74 20, 68 30, 64 43 C 74 58, 84 72, 94 88 Z" fill="url(#hatLeather)" stroke="#1e1108" stroke-width="2"/>
-            <!-- Золотая тесьма с легким блеском -->
-            <path d="M 33 78 Q 60 84 87 78" stroke="#d4a346" stroke-width="2.5" fill="none" opacity="0.8"/>
-            <!-- Складки бровей -->
-            <path d="M 38 56 C 45 50, 53 54, 58 52" stroke="#1e1108" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-            <path d="M 64 52 C 70 54, 76 50, 82 56" stroke="#1e1108" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-            <!-- Рот Шляпы -->
-            <path d="M 43 71 C 52 77, 68 77, 77 70 C 67 73, 53 73, 43 71 Z" fill="#1b0e07"/>
-            <!-- Аккуратная заплатка -->
-            <path d="M 44 37 L 55 34 L 57 44 L 46 47 Z" fill="#855e3c" stroke="#2a190d" stroke-width="1" stroke-dasharray="2.5,2"/>
+
+            <!-- Тень под правым краем поля -->
+            <path d="M 100 128 C 122 132, 148 128, 152 121 C 142 117, 118 119, 100 128 Z" fill="#1e1107"/>
+
+            <!-- Широкие волнистые поля шляпы -->
+            <path d="M 6 122 C 8 110, 26 112, 42 114 C 66 112, 98 115, 118 118 C 136 120, 154 114, 156 123 C 150 131, 128 131, 106 129 C 78 136, 40 142, 16 135 C 7 132, 4 126, 6 122 Z" fill="url(#realHatBrim)" stroke="#241408" stroke-width="2" stroke-linejoin="round"/>
+
+            <!-- Изогнутый конус шляпы с загнутым кончиком вправо -->
+            <path d="M 38 114 C 44 98, 48 80, 56 64 C 62 50, 68 38, 76 26 C 82 16, 86 8, 98 8 C 110 8, 124 14, 140 24 C 132 27, 118 23, 108 22 C 106 32, 102 38, 100 44 C 104 54, 106 62, 102 68 C 106 78, 110 92, 116 116 C 92 115, 62 115, 38 114 Z" fill="url(#realHatBody)" stroke="#241408" stroke-width="2" stroke-linejoin="round"/>
+
+            <!-- Глубокие тени и складки (глазницы и рот) -->
+            <path d="M 65 50 C 74 56, 82 60, 88 67 C 81 74, 72 75, 67 66 C 65 60, 64 55, 65 50 Z" fill="#271609"/>
+            <path d="M 92 48 C 96 52, 99 57, 96 63 C 92 64, 89 58, 92 48 Z" fill="#271609"/>
+            <!-- Глубокий рот-складка -->
+            <path d="M 59 95 C 74 86, 92 84, 104 89 C 98 98, 78 100, 59 95 Z" fill="#211207"/>
+
+            <!-- Гравированные штрихи старой ткани / кожи (как на рисунке) -->
+            <g stroke="#2a170a" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.72">
+              <path d="M 98 12 Q 114 14 130 22"/>
+              <path d="M 95 16 Q 108 20 116 20"/>
+              <path d="M 88 22 C 92 30, 96 34, 103 34"/>
+              <path d="M 80 30 C 86 38, 92 40, 100 40"/>
+              <path d="M 73 42 C 80 48, 88 48, 98 44"/>
+              <path d="M 84 68 C 90 70, 96 68, 101 66"/>
+              <path d="M 55 72 Q 66 77 78 78"/>
+              <path d="M 52 81 Q 72 80 94 78"/>
+              <path d="M 48 104 Q 78 102 108 104"/>
+              <path d="M 44 109 Q 76 108 112 109"/>
+              <path d="M 14 123 Q 45 128 84 124"/>
+              <path d="M 18 128 Q 52 134 94 126"/>
+              <path d="M 106 122 Q 128 125 148 122"/>
+            </g>
           </svg>
         </div>
 
-        <!-- Крылатый Золотой Снитч -->
+        <!-- ЗОЛОТОЙ СНИТЧ (по примеру фото, с тонкими трепещущими крыльями) -->
         <div class="snitch-orbit">
-          <svg viewBox="0 0 60 44" width="100%" height="100%">
+          <svg viewBox="0 0 80 68" width="100%" height="100%">
             <defs>
-              <radialGradient id="snitchGold" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#fff8d6"/>
-                <stop offset="45%" stop-color="#f2c45a"/>
-                <stop offset="100%" stop-color="#8c5e11"/>
+              <radialGradient id="snitchOrb" cx="32%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="18%" stop-color="#ffef9e"/>
+                <stop offset="55%" stop-color="#d49c2a"/>
+                <stop offset="100%" stop-color="#6b4406"/>
               </radialGradient>
+              <linearGradient id="snitchFeather" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff4be"/>
+                <stop offset="50%" stop-color="#dba434"/>
+                <stop offset="100%" stop-color="#7c510a"/>
+              </linearGradient>
             </defs>
-            <!-- Левое крыло -->
-            <path class="snitch-wing-l" d="M 24 22 C 14 10, 4 12, 2 18 C 8 20, 14 23, 24 23 Z" fill="rgba(255, 243, 200, 0.85)" stroke="#d4a346" stroke-width="0.8"/>
-            <!-- Правое крыло -->
-            <path class="snitch-wing-r" d="M 36 22 C 46 10, 56 12, 58 18 C 52 20, 46 23, 36 23 Z" fill="rgba(255, 243, 200, 0.85)" stroke="#d4a346" stroke-width="0.8"/>
-            <!-- Шар снитча -->
-            <circle cx="30" cy="23" r="7.5" fill="url(#snitchGold)" stroke="#6e4709" stroke-width="0.8"/>
-            <path d="M 24 21 Q 30 25 36 21" stroke="#8c5e11" stroke-width="0.8" fill="none"/>
+
+            <!-- Левое многослойное крыло -->
+            <g class="snitch-wing-l">
+              <path d="M 27 36 C 20 26, 12 14, 13 6 C 17 8, 22 18, 28 28 C 29 22, 24 14, 21 12 C 25 12, 31 22, 32 32 Z" fill="url(#snitchFeather)" stroke="#4c3004" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M 24 37 C 16 32, 10 22, 10 15 C 14 19, 18 26, 25 32" fill="url(#snitchFeather)" stroke="#4c3004" stroke-width="1"/>
+              <path d="M 23 39 C 15 36, 12 30, 12 25 C 16 28, 20 33, 24 36" fill="url(#snitchFeather)" stroke="#4c3004" stroke-width="1"/>
+            </g>
+
+            <!-- Правое длинное изогнутое крыло -->
+            <g class="snitch-wing-r">
+              <path d="M 43 37 C 52 24, 65 11, 74 7 C 75 13, 66 25, 56 34 C 63 29, 71 21, 72 17 C 72 23, 62 32, 53 38 C 60 35, 67 30, 68 27 C 66 34, 57 41, 48 42 C 54 42, 60 39, 61 36 C 58 43, 49 45, 42 43 Z" fill="url(#snitchFeather)" stroke="#4c3004" stroke-width="1.2" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Объёмный золотой шар Снитча -->
+            <circle cx="35" cy="44" r="14.5" fill="url(#snitchOrb)" stroke="#4c3004" stroke-width="1.4"/>
+            <!-- Резные узоры на сфере -->
+            <path d="M 24 35 C 29 41, 29 50, 25 55" stroke="#5e3a05" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <path d="M 33 30 C 37 39, 36 51, 31 58" stroke="#5e3a05" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <path d="M 21 47 C 28 53, 40 53, 48 47" stroke="#5e3a05" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <path d="M 39 46 C 41 40, 46 39, 49 43" stroke="#5e3a05" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <!-- Блик на металле -->
+            <ellipse cx="29" cy="37" rx="3.5" ry="2.2" transform="rotate(-30 29 37)" fill="#ffffff" opacity="0.85"/>
           </svg>
         </div>
       </div>
@@ -767,7 +1053,7 @@
         <button class="btn-gold-seal" onclick="goToProfile(event)">Начать церемонию ✦</button>
       </div>
 
-      <!-- ЭКРАН 2: АНКЕТА ПОСТУПАЮЩЕГО (НОВОЕ ТРЕБОВАНИЕ) -->
+      <!-- ЭКРАН 2: АНКЕТА ПОСТУПАЮЩЕГО -->
       <div id="view-profile" class="screen">
         <h1>Личное дело волшебника</h1>
         <p class="scroll-lead" style="margin-bottom: 16px; font-size: 16px;">Прежде чем надеть Шляпу, заполни пергамент для деканата.</p>
@@ -819,7 +1105,7 @@
         </div>
       </div>
 
-      <!-- ЭКРАН 4: ФИНАЛ И ОТПРАВКА СОВЫ -->
+      <!-- ЭКРАН 4: ФИНАЛ -->
       <div id="view-result" class="screen">
         <h1>Свиток запечатан!</h1>
         <p class="scroll-lead">Твоя анкета и ответы на испытания переданы Распределяющей Шляпе. Староста свяжется с тобой в ближайшее время!</p>
@@ -835,10 +1121,10 @@
 
   <script>
     /* ==========================================================================
-       ⚙️ НАСТРОЙКИ БОТА (ВПИШИТЕ СВОЙ ТОКЕН И ID ИЗ TELEGRAM)
+       ⚙️ ДАННЫЕ ВАШЕГО БОТА (ВСТАВЛЕНЫ ИЗ ВАШЕГО СКРИНШОТА)
        ========================================================================== */
-    const BOT_TOKEN = "9044354558:AAENV7X5XG2sDh7SpfpyVOYagTJIhAUQAto";     // Токен бота из @BotFather
-    const ADMIN_CHAT_ID = "7021020791";    // Ваш цифровой ID в Telegram (из @userinfobot)
+    const BOT_TOKEN = "9044354558:AAENV7X5XG2sDh7SpfpyVOYagTJIhAUQAto";
+    const ADMIN_CHAT_ID = "7021020791";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -846,14 +1132,10 @@
       tg.enableClosingConfirmation?.();
     }
 
-    // Виброотклик внутри Telegram (тактильная магия)
     function haptic(type = 'light') {
-      try {
-        tg?.HapticFeedback?.impactOccurred(type);
-      } catch (e) {}
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
     }
 
-    // Экранирование HTML, чтобы символы < > & в ответах не сломали отправку сообщения
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -861,7 +1143,6 @@
         .replace(/>/g, '&gt;');
     }
 
-    // Темы 4 факультетов
     const housesCycle = [
       { class: 'theme-gryffindor', label: '⚔️ Гриффиндор' },
       { class: 'theme-slytherin', label: '🐍 Слизерин' },
@@ -869,7 +1150,6 @@
       { class: 'theme-hufflepuff', label: '🦡 Пуффендуй' }
     ];
 
-    // Вопросы (8 с выбором + 9-й желаемый факультет от руки)
     const quizQuestions = [
       {
         question: "Распределяющая шляпа шепчет: «Чего ты хочешь по-настоящему?»",
@@ -948,8 +1228,8 @@
     let profileData = {};
     let currentQ = 0;
     let quizAnswers = [];
+    let isOwlAnimating = false;
 
-    // Плавное снятие завесы при загрузке
     window.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         const veil = document.getElementById('intro-veil');
@@ -958,20 +1238,17 @@
       }, 420);
     });
 
-    // Переключение экранов
     function switchScreen(fromId, toId) {
       document.getElementById(fromId).classList.remove('active');
       document.getElementById(toId).classList.add('active');
     }
 
-    // Эффект водной ряби + салют искр из точки нажатия
     function castButtonMagic(event, el) {
       haptic('light');
       const rect = el.getBoundingClientRect();
       const x = event.clientX || (rect.left + rect.width / 2);
       const y = event.clientY || (rect.top + rect.height / 2);
 
-      // Рябь
       const ripple = document.createElement('span');
       ripple.className = 'spell-ripple';
       const size = Math.max(rect.width, rect.height);
@@ -981,18 +1258,17 @@
       el.appendChild(ripple);
       setTimeout(() => ripple.remove(), 650);
 
-      // Взрыв золотых искр на canvas
       spawnSparkBurst(x, y, 16);
     }
 
-    // Шаг 1 -> Экран анкеты
     function goToProfile(e) {
       castButtonMagic(e, e.currentTarget);
       switchScreen('view-start', 'view-profile');
     }
 
-    // Проверка и сохранение анкеты -> Старт теста
+    // Проверка анкеты -> АНИМАЦИЯ СОВЫ -> Переход к вопросам
     function submitProfileAndStartQuiz(e) {
+      if (isOwlAnimating) return;
       castButtonMagic(e, e.currentTarget);
 
       const fields = [
@@ -1023,11 +1299,40 @@
         return;
       }
 
-      switchScreen('view-profile', 'view-quiz');
-      renderQuestion();
+      isOwlAnimating = true;
+      playOwlCrashScene(() => {
+        isOwlAnimating = false;
+        switchScreen('view-profile', 'view-quiz');
+        renderQuestion();
+      });
     }
 
-    // Отрисовка вопроса и смена факультета
+    // Запуск пролёта и удара совы о экран
+    function playOwlCrashScene(onComplete) {
+      const overlay = document.getElementById('owl-delivery-overlay');
+      overlay.classList.remove('active');
+      void overlay.offsetWidth; // перезапуск анимаций
+      overlay.classList.add('active');
+
+      // В момент удара (примерно на 900мс) трясём экран и даём сильный виброотклик
+      setTimeout(() => {
+        haptic('heavy');
+        document.body.classList.add('screen-impact-shake');
+        spawnSparkBurst(window.innerWidth / 2, window.innerHeight / 2, 24);
+        setTimeout(() => document.body.classList.remove('screen-impact-shake'), 480);
+      }, 900);
+
+      // Когда сова начинает сползать вниз, плавно показываем вопросы
+      setTimeout(() => {
+        if (onComplete) onComplete();
+      }, 2150);
+
+      // Убираем оверлей после полного сползания
+      setTimeout(() => {
+        overlay.classList.remove('active');
+      }, 2750);
+    }
+
     function renderQuestion() {
       const q = quizQuestions[currentQ];
 
@@ -1109,7 +1414,7 @@
       }
     }
 
-    // Формирование и отправка Анкеты + Ответов теста администратору в Telegram
+    // Отправка анкеты и ответов в Telegram админу
     async function sendOwlToAdmin(e) {
       if (e) castButtonMagic(e, e.currentTarget);
 
@@ -1153,7 +1458,18 @@
           haptic('medium');
           statusEl.innerHTML = "<span style='color:#6ee7a0;'>✓ Свиток доставлен! Ожидай сообщения от старост.</span>";
         } else {
-          statusEl.innerHTML = `<span style='color:#ff8a80;'>⚠️ Ошибка отправки: ${escapeHtml(data.description || "проверь токен/ID")}</span>`;
+          // Если chat not found — уточняем точное @имя бота из токена
+          let hint = data.description || "проверьте токен/ID";
+          if (hint.toLowerCase().includes("chat not found")) {
+            try {
+              const meRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+              const meData = await meRes.json();
+              if (meData.ok && meData.result?.username) {
+                hint = `Администратор (ID ${ADMIN_CHAT_ID}) ещё не нажал /start в боте @${meData.result.username}`;
+              }
+            } catch (ignore) {}
+          }
+          statusEl.innerHTML = `<span style='color:#ff8a80;'>⚠️ ${escapeHtml(hint)}</span>`;
           retryWrap.style.display = 'block';
         }
       } catch (err) {
@@ -1161,7 +1477,6 @@
         retryWrap.style.display = 'block';
       }
 
-      // На всякий случай передача в WebApp SDK
       if (tg?.sendData) {
         try {
           tg.sendData(JSON.stringify({ profile: profileData, answers: quizAnswers }));
@@ -1178,7 +1493,7 @@
     }
 
     /* ==========================================================================
-       9. ВЫСОКОПРОИЗВОДИТЕЛЬНАЯ СИСТЕМА МАГИЧЕСКИХ ЧАСТИЦ И ИСКР ПО КЛИКУ
+       8. ЧАСТИЦЫ И ИСКРЫ (CANVAS)
        ========================================================================== */
     const canvas = document.getElementById('magic-canvas');
     const ctx = canvas.getContext('2d');
@@ -1197,9 +1512,7 @@
     }
 
     class Mote {
-      constructor(randomY = false) {
-        this.reset(randomY);
-      }
+      constructor(randomY = false) { this.reset(randomY); }
       reset(randomY = false) {
         this.x = Math.random() * canvas.width;
         this.y = randomY ? Math.random() * canvas.height : canvas.height + 10;
@@ -1207,7 +1520,6 @@
         this.vy = Math.random() * 0.75 + 0.25;
         this.vx = (Math.random() - 0.5) * 0.4;
         this.alpha = Math.random() * 0.75 + 0.2;
-        this.twinkle = Math.random() * 0.04 + 0.01;
         this.phase = Math.random() * Math.PI * 2;
       }
       update() {
@@ -1243,7 +1555,7 @@
       update() {
         this.x += this.vx;
         this.y += this.vy;
-        this.vy += 0.04; // легкая гравитация искр
+        this.vy += 0.04;
         this.vx *= 0.96;
         this.alpha -= this.decay;
       }
@@ -1258,12 +1570,9 @@
 
     function spawnSparkBurst(x, y, count = 14) {
       const col = getSparkColor();
-      for (let i = 0; i < count; i++) {
-        clickSparks.push(new ClickSpark(x, y, col));
-      }
+      for (let i = 0; i < count; i++) clickSparks.push(new ClickSpark(x, y, col));
     }
 
-    // Искры от касания в любом месте экрана
     document.addEventListener('pointerdown', (e) => {
       if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
         spawnSparkBurst(e.clientX, e.clientY, 8);
@@ -1284,9 +1593,7 @@
       for (let i = clickSparks.length - 1; i >= 0; i--) {
         clickSparks[i].update();
         clickSparks[i].draw();
-        if (clickSparks[i].alpha <= 0) {
-          clickSparks.splice(i, 1);
-        }
+        if (clickSparks[i].alpha <= 0) clickSparks.splice(i, 1);
       }
 
       ctx.globalAlpha = 1;
